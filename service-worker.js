@@ -13,6 +13,7 @@ const ASSETS = [
   "./game.js",
   "./storage.js",
   "./animations.js",
+  "./sounds.js",
   "./ui.js",
   "./manifest.json"
 ];

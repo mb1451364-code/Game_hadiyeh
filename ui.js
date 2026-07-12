@@ -229,6 +229,7 @@ const UI = {
     this.updateAnswerSlots();
     this.updateConnectLine();
     if (navigator.vibrate) navigator.vibrate(8);
+    if (typeof Sound !== "undefined") Sound.tileSelect();
   },
 
   updateAnswerSlots() {

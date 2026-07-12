@@ -21,6 +21,7 @@ const App = {
     this.startHeartTimer();
     Animations.spawnBackgroundParticles();
     this.registerServiceWorker();
+    this.bindGlobalSounds();
 
     UI.showScreen("screen-start");
     this.maybeShowDailyRewardBadge();
@@ -132,7 +133,10 @@ const App = {
   handleSubmit(typed) {
     const answerBox = document.getElementById("answerSlots");
     if (typed === Game.currentQuestion.answer) {
+      const levelBefore = Game.state.level;
       const result = Game.handleCorrect();
+      Sound.correct();
+      if (Game.state.level > levelBefore) setTimeout(() => Sound.levelUp(), 500);
       Animations.bounce(answerBox);
       Animations.confettiBurst();
       Animations.glowPulse(answerBox);
@@ -154,6 +158,7 @@ const App = {
       }, 1400);
     } else {
       Game.handleWrong();
+      Sound.wrong();
       Animations.shake(answerBox);
       UI.updateHUD();
       UI.toast("پاسخ اشتباه بود، دوباره امتحان کن", "❌");
@@ -174,6 +179,7 @@ const App = {
     const coins = 40;
     Game.state.coins += coins;
     Storage.save();
+    Sound.chest();
     box.textContent = `🎁 صندوق جایزه باز شد! +${coins} سکه`;
     UI.openModal("modal-chest");
     UI.updateHUD();
@@ -197,11 +203,13 @@ const App = {
     if (item === "heart") {
       const r = Game.buyHeart(cost);
       if (!r.success) { UI.toast(r.reason === "full" ? "قلب‌هایت پره!" : "سکه کافی نیست!", "🪙"); return; }
+      Sound.coin();
       UI.toast("۱ قلب اضافه شد", "❤️");
     } else {
       if (!Game.canAfford(cost)) { UI.toast("سکه کافی نیست!", "🪙"); return; }
       Game.state.coins -= cost;
       Storage.save();
+      Sound.coin();
       UI.toast("خریداری شد! از داخل مرحله استفاده کن.", "🛍️");
     }
     UI.updateHUD();
@@ -215,8 +223,11 @@ const App = {
     document.getElementById("btnSpinWheel").addEventListener("click", () => {
       const result = Game.spinWheel(20);
       if (!result.success) { UI.toast("سکه کافی نیست!", "🪙"); return; }
+      const tickInterval = setInterval(() => Sound.wheelTick(), 90);
       const idx = result.prizes.indexOf(result.prize);
       UI.spinWheelAnimation(idx, result.prizes.length, () => {
+        clearInterval(tickInterval);
+        Sound.coin();
         Animations.confettiBurst();
         UI.toast(`جایزه شما: ${result.prize.label}`, result.prize.icon);
         UI.updateHUD();
@@ -230,6 +241,7 @@ const App = {
     document.getElementById("btnClaimDaily").addEventListener("click", () => {
       const r = Game.claimDailyReward();
       if (!r.success) { UI.toast("فردا دوباره سر بزن!", "⏳"); return; }
+      Sound.coin();
       Animations.confettiBurst();
       UI.toast(`+${r.coins} سکه دریافت شد!`, "🎁");
       UI.updateHUD();
@@ -260,6 +272,7 @@ const App = {
     document.getElementById("toggleMusic").addEventListener("change", (e) => {
       Game.state.settings.music = e.target.checked;
       Storage.save();
+      Sound.toggleMusic(e.target.checked);
     });
     document.getElementById("toggleSound").addEventListener("change", (e) => {
       Game.state.settings.sound = e.target.checked;
@@ -315,6 +328,22 @@ const App = {
         }
       }
     }, 1000);
+  },
+
+  /* ---------------- صدا ---------------- */
+
+  bindGlobalSounds() {
+    const unlockOnce = () => {
+      Sound.unlock();
+      document.removeEventListener("pointerdown", unlockOnce);
+    };
+    document.addEventListener("pointerdown", unlockOnce);
+
+    // صدای کلیک برای همه‌ی دکمه‌های تعاملی (به‌جز حروف که صدای مخصوص خودشان را دارند)
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".btn, .icon-btn, .hint-chip, .shop-item, .theme-swatch, .stage-node");
+      if (btn) Sound.click();
+    });
   },
 
   /* ---------------- PWA ---------------- */
