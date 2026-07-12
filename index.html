@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>هدیه‌های آسمانی | بازی آموزشی</title>
+<meta name="description" content="بازی آموزشی هدیه‌های آسمان پایه ششم دبستان - طراحی مرتضی براتی لطف">
+<meta name="theme-color" content="#1976D2">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌟</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="sky">
+
+<div id="bg-particles" class="bg-particles"></div>
+<div id="fx-layer" class="fx-layer"></div>
+<div id="toast" class="toast"></div>
+
+<!-- ============ صفحه شروع ============ -->
+<section id="screen-start" class="screen active">
+  <div class="start-glow"></div>
+  <div class="start-content">
+    <div class="game-logo">🌟</div>
+    <h1 class="game-title">هدیه‌های آسمانی</h1>
+    <p class="game-subtitle">بازی آموزشی درس هدیه‌های آسمان — پایه ششم دبستان</p>
+
+    <div class="start-buttons">
+      <button id="btnPlay" class="btn btn-primary btn-lg">
+        <span class="btn-icon">▶️</span> شروع بازی
+      </button>
+      <div class="start-buttons-row">
+        <button id="btnDailyRewardStart" class="btn btn-ghost">
+          🎁 جایزه روزانه <span id="dailyBadge" class="badge-dot"></span>
+        </button>
+        <button id="btnLeaderboard" class="btn btn-ghost">🏆 رکوردها</button>
+      </div>
+      <div class="start-buttons-row">
+        <button id="btnGuide" class="btn btn-ghost">📖 راهنما</button>
+        <button id="btnSettings" class="btn btn-ghost">⚙️ تنظیمات</button>
+      </div>
+      <button id="btnAbout" class="btn btn-text">ℹ️ درباره بازی</button>
+    </div>
+
+    <div class="start-hud">
+      <div class="hud-chip"><span>🪙</span><span class="hud-coins">0</span></div>
+      <div class="hud-chip hud-hearts-chip"><div class="hud-hearts"></div></div>
+      <div class="hud-chip"><span>🏅</span> سطح <span class="hud-level">1</span></div>
+    </div>
+  </div>
+  <div class="watermark">طراحی و توسعه: مرتضی براتی لطف | مدرسه نبوت ۱</div>
+</section>
+
+<!-- ============ نقشه مراحل ============ -->
+<section id="screen-map" class="screen">
+  <header class="topbar">
+    <button id="btnMapBack" class="icon-btn">➡️</button>
+    <div class="topbar-hud">
+      <div class="hud-chip"><span>🪙</span><span class="hud-coins">0</span></div>
+      <div class="hud-chip hud-hearts-chip"><div class="hud-hearts"></div></div>
+      <div class="hud-chip"><span>🏅</span><span class="hud-level">1</span></div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btnMapShop" class="icon-btn" title="فروشگاه">🛍️</button>
+      <button id="btnMapWheel" class="icon-btn" title="گردونه شانس">🎡</button>
+    </div>
+  </header>
+  <div id="heartTimerLabel" class="heart-timer-label"></div>
+  <div class="map-scroll">
+    <div id="mapPath" class="map-path"></div>
+  </div>
+  <div class="watermark">طراحی و توسعه: مرتضی براتی لطف | مدرسه نبوت ۱</div>
+</section>
+
+<!-- ============ صفحه بازی ============ -->
+<section id="screen-game" class="screen">
+  <header class="topbar">
+    <button id="btnGameBack" class="icon-btn">➡️</button>
+    <div id="stageLabel" class="stage-label">مرحله ۱ از ۲۰</div>
+    <div class="topbar-hud">
+      <div class="hud-chip"><span>🪙</span><span class="hud-coins">0</span></div>
+      <div class="hud-chip hud-hearts-chip"><div class="hud-hearts"></div></div>
+    </div>
+  </header>
+
+  <div class="game-body">
+    <div class="question-card">
+      <p id="questionText" class="question-text"></p>
+    </div>
+
+    <div id="answerSlots" class="answer-slots"></div>
+
+    <div id="letterCircle" class="letter-circle"></div>
+
+    <div class="game-actions">
+      <button id="btnClearAnswer" class="btn btn-ghost btn-sm">🧹 پاک‌کردن</button>
+    </div>
+
+    <div class="hints-row">
+      <button id="hintFirstLetter" class="hint-chip">🔤 حرف اول<span>۱۵</span></button>
+      <button id="hintRemoveExtra" class="hint-chip">🧩 حذف اضافه<span>۲۰</span></button>
+      <button id="hintHalfAnswer" class="hint-chip">✂️ نصف جواب<span>۳۰</span></button>
+      <button id="hintFullSolve" class="hint-chip">✅ حل کامل<span>۵۰</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ درباره بازی ============ -->
+<section id="screen-about" class="screen">
+  <header class="topbar">
+    <button id="btnAboutBack" class="icon-btn">➡️</button>
+    <div class="stage-label">درباره بازی</div>
+    <div></div>
+  </header>
+  <div class="about-body">
+    <div class="game-logo small">🌟</div>
+    <h2 class="game-title small">هدیه‌های آسمانی</h2>
+    <p class="about-text">
+      این بازی با هدف آموزش جذاب و تعاملی کتاب هدیه‌های آسمان پایه ششم دبستان طراحی شده است
+      تا دانش‌آموزان ضمن بازی و سرگرمی، مطالب کتاب را بهتر یاد بگیرند.
+    </p>
+
+    <div class="designer-card">
+      <div class="designer-avatar">🎮</div>
+      <div class="designer-info">
+        <div class="designer-name">مرتضی براتی لطف</div>
+        <div class="designer-role">👨‍🏫 معلم کلاس ششم ابتدایی</div>
+        <div class="designer-role">🏫 مدرسه نبوت ۱</div>
+      </div>
+    </div>
+
+    <div class="about-meta">
+      <span id="aboutVersion">نسخه ۱.۰.۰</span>
+      <span id="aboutYear"></span>
+    </div>
+    <p class="copyright-line">© تمامی حقوق این بازی برای طراح محفوظ است.</p>
+  </div>
+  <div class="watermark">طراحی و توسعه: مرتضی براتی لطف | مدرسه نبوت ۱</div>
+</section>
+
+<!-- ============ صفحه پایانی ============ -->
+<section id="screen-end" class="screen">
+  <div class="end-content">
+    <div class="end-emoji">🎉</div>
+    <h2>تبریک!</h2>
+    <p class="end-text">
+      شما تمام مراحل بازی «هدیه‌های آسمانی» را با موفقیت به پایان رساندید.<br>
+      امیدواریم این بازی به یادگیری بهتر درس هدیه‌های آسمان کمک کرده باشد.
+    </p>
+
+    <div class="end-stats">
+      <div class="end-stat"><span>امتیاز کل</span><b id="finalScore">0</b></div>
+      <div class="end-stat"><span>رتبه</span><b id="finalRank">-</b></div>
+      <div class="end-stat"><span>سطح</span><b id="finalLevel">1</b></div>
+      <div class="end-stat"><span>ستاره‌ها</span><b id="finalStars">0/60</b></div>
+    </div>
+
+    <div class="designer-card small">
+      <div class="designer-info" style="text-align:center; width:100%;">
+        <div class="designer-role">طراحی و توسعه:</div>
+        <div class="designer-name">مرتضی براتی لطف</div>
+        <div class="designer-role">معلم کلاس ششم ابتدایی — مدرسه نبوت ۱</div>
+      </div>
+    </div>
+
+    <p class="end-wish">با آرزوی موفقیت برای همه دانش‌آموزان ایران 🇮🇷</p>
+
+    <button id="btnEndHome" class="btn btn-primary">بازگشت به صفحه اصلی</button>
+  </div>
+</section>
+
+<!-- ============ مودال: تنظیمات ============ -->
+<div id="modal-settings" class="modal">
+  <div class="modal-card">
+    <div class="modal-header"><h3>⚙️ تنظیمات</h3><button id="btnSettingsClose" class="icon-btn">✖</button></div>
+    <div class="modal-body">
+      <label class="setting-row"><span>🎵 موسیقی</span><input type="checkbox" id="toggleMusic" class="switch"></label>
+      <label class="setting-row"><span>🔊 صدا</span><input type="checkbox" id="toggleSound" class="switch"></label>
+      <div class="setting-row">
+        <span>🎨 تم رنگی</span>
+        <div class="theme-swatches">
+          <button class="theme-swatch" data-theme="sky" style="background:#4FACFE"></button>
+          <button class="theme-swatch" data-theme="gold" style="background:#FFD54F"></button>
+          <button class="theme-swatch" data-theme="purple" style="background:#B39DDB"></button>
+          <button class="theme-swatch" data-theme="green" style="background:#43A047"></button>
+        </div>
+      </div>
+      <button id="btnResetProgress" class="btn btn-danger btn-sm">🔄 بازنشانی پیشرفت بازی</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ مودال: راهنما ============ -->
+<div id="modal-guide" class="modal">
+  <div class="modal-card">
+    <div class="modal-header"><h3>📖 راهنمای بازی</h3><button id="btnGuideClose" class="icon-btn">✖</button></div>
+    <div class="modal-body guide-body">
+      <p>🔸 در هر مرحله یک سؤال از کتاب هدیه‌های آسمان نمایش داده می‌شود.</p>
+      <p>🔸 با کشیدن انگشت روی حروف دایره‌ای، پاسخ را بسازید.</p>
+      <p>🔸 پاسخ صحیح: امتیاز، سکه و تجربه (XP) می‌گیرید.</p>
+      <p>🔸 پاسخ اشتباه: یک قلب از دست می‌دهید.</p>
+      <p>🔸 هر ۳۰ دقیقه یک قلب به‌صورت خودکار برمی‌گردد.</p>
+      <p>🔸 با پاسخ‌های پیاپی صحیح، ضریب کمبو فعال می‌شود.</p>
+      <p>🔸 از راهنماها (با سکه) برای کمک استفاده کنید.</p>
+      <p>🔸 هر ۵ مرحله یک صندوق جایزه باز می‌شود!</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ مودال: رکوردها ============ -->
+<div id="modal-leaderboard" class="modal">
+  <div class="modal-card">
+    <div class="modal-header"><h3>🏆 رکوردهای من</h3><button id="btnLeaderboardClose" class="icon-btn">✖</button></div>
+    <div class="modal-body" id="leaderboardList"></div>
+  </div>
+</div>
+
+<!-- ============ مودال: فروشگاه ============ -->
+<div id="modal-shop" class="modal">
+  <div class="modal-card">
+    <div class="modal-header"><h3>🛍️ فروشگاه</h3><button id="btnShopClose" class="icon-btn">✖</button></div>
+    <div class="modal-body">
+      <div class="shop-coins-row">🪙 موجودی: <span id="shopCoins">0</span></div>
+      <div class="shop-grid">
+        <div class="shop-item" data-buy="heart" data-cost="30"><span class="shop-item-icon">❤️</span><span>۱ قلب</span><span class="shop-item-cost">۳۰</span></div>
+        <div class="shop-item" data-buy="firstLetter" data-cost="15"><span class="shop-item-icon">🔤</span><span>راهنما حرف اول</span><span class="shop-item-cost">۱۵</span></div>
+        <div class="shop-item" data-buy="removeExtra" data-cost="20"><span class="shop-item-icon">🧩</span><span>حذف حروف اضافه</span><span class="shop-item-cost">۲۰</span></div>
+        <div class="shop-item" data-buy="fullSolve" data-cost="50"><span class="shop-item-icon">✅</span><span>حل کامل سؤال</span><span class="shop-item-cost">۵۰</span></div>
+        <div class="shop-item" data-buy="theme" data-cost="40"><span class="shop-item-icon">🎨</span><span>تم ویژه</span><span class="shop-item-cost">۴۰</span></div>
+        <div class="shop-item" data-buy="avatar" data-cost="40"><span class="shop-item-icon">🧑‍🎓</span><span>آواتار جدید</span><span class="shop-item-cost">۴۰</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ مودال: گردونه شانس ============ -->
+<div id="modal-wheel" class="modal">
+  <div class="modal-card">
+    <div class="modal-header"><h3>🎡 گردونه شانس</h3><button id="btnWheelClose" class="icon-btn">✖</button></div>
+    <div class="modal-body wheel-body">
+      <div class="wheel-wrap">
+        <div class="wheel-pointer">🔻</div>
+        <div id="wheelDial" class="wheel-dial"></div>
+      </div>
+      <button id="btnSpinWheel" class="btn btn-primary">بچرخان (۲۰ سکه) 🪙</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ مودال: جایزه روزانه ============ -->
+<div id="modal-daily" class="modal">
+  <div class="modal-card">
+    <div class="modal-header"><h3>🎁 جایزه روزانه</h3><button id="btnDailyClose" class="icon-btn">✖</button></div>
+    <div class="modal-body" style="text-align:center;">
+      <div class="chest-emoji">🎁</div>
+      <p>هر ۲۴ ساعت یک‌بار می‌توانید جایزه‌ی روزانه را دریافت کنید!</p>
+      <button id="btnClaimDaily" class="btn btn-primary">دریافت جایزه</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ مودال: صندوق جایزه ============ -->
+<div id="modal-chest" class="modal">
+  <div class="modal-card">
+    <div class="modal-body" style="text-align:center;">
+      <div class="chest-emoji">🎁</div>
+      <p id="chestReward" class="chest-reward-text"></p>
+      <button id="btnChestClose" class="btn btn-primary">عالی!</button>
+    </div>
+  </div>
+</div>
+
+<script src="questions.js"></script>
+<script src="storage.js"></script>
+<script src="game.js"></script>
+<script src="animations.js"></script>
+<script src="ui.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
