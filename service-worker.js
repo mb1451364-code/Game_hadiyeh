@@ -3,7 +3,7 @@
  * کش کردن فایل‌های اصلی برای اجرای آفلاین بازی
  */
 
-const CACHE_NAME = "hadiehaye-asemani-v1";
+const CACHE_NAME = "hadiehaye-asemani-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -15,7 +15,10 @@ const ASSETS = [
   "./animations.js",
   "./sounds.js",
   "./ui.js",
-  "./manifest.json"
+  "./manifest.json",
+  "./images/girl-character.svg",
+  "./images/boy-character.svg",
+  "./images/mosque-skyline.svg"
 ];
 
 self.addEventListener("install", (event) => {
@@ -36,16 +39,14 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  // network-first: همیشه اول نسخه‌ی جدید از سرور گرفته می‌شود؛ فقط در حالت آفلاین از کش استفاده می‌شود
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
-        .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
-          return response;
-        })
-        .catch(() => cached);
-    })
+    fetch(event.request)
+      .then((response) => {
+        const clone = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone)).catch(() => {});
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
