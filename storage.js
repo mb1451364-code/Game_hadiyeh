@@ -15,6 +15,7 @@ const DEFAULT_STATE = {
   level: 1,                   // لول بازیکن (نه مرحله)
   currentStage: 1,            // مرحله‌ی فعلی که باید بازی شود
   completedStages: [],        // آرایه‌ی شماره مراحل تمام‌شده
+  claimedChests: [],          // آرایه‌ی شماره مراحلی که صندوق جایزه‌شان گرفته شده
   stars: {},                  // { stageId: 1|2|3 }
   combo: 0,
   bestCombo: 0,

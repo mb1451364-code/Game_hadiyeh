@@ -141,7 +141,11 @@ const App = {
       Animations.confettiBurst();
       Animations.glowPulse(answerBox);
       UI.updateHUD();
-      UI.toast(`آفرین! +${result.score} امتیاز ${result.multiplier > 1 ? "(x" + result.multiplier + " کمبو)" : ""}`, "🎉");
+      if (result.alreadyCompleted) {
+        UI.toast("آفرین! درست بود 🎉 (این مرحله قبلاً تکمیل شده)", "✅");
+      } else {
+        UI.toast(`آفرین! +${result.score} امتیاز ${result.multiplier > 1 ? "(x" + result.multiplier + " کمبو)" : ""}`, "🎉");
+      }
 
       setTimeout(() => {
         Animations.removeGlow(answerBox);
@@ -178,6 +182,7 @@ const App = {
     const box = document.getElementById("chestReward");
     const coins = 40;
     Game.state.coins += coins;
+    Game.state.claimedChests.push(Game.currentStage);
     Storage.save();
     Sound.chest();
     box.textContent = `🎁 صندوق جایزه باز شد! +${coins} سکه`;

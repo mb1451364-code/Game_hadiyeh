@@ -86,41 +86,56 @@ const Game = {
   },
 
   handleCorrect() {
+    const alreadyCompleted = this.state.completedStages.includes(this.currentStage);
     const elapsedSec = (Date.now() - this.questionStartTime) / 1000;
-    let score = 100;
-    if (elapsedSec <= 15) score += 50; // پاسخ سریع
-    if (!this.usedHintThisStage) score += 30; // بدون راهنما
 
-    this.state.combo += 1;
-    this.state.bestCombo = Math.max(this.state.bestCombo, this.state.combo);
-    const multiplier = this.getComboMultiplier(this.state.combo);
-    score = Math.round(score * multiplier);
-
-    // ستاره‌دهی بر اساس سرعت و استفاده از راهنما
+    // ستاره‌دهی همیشه به‌روزرسانی می‌شود (حتی در تکرار مرحله)، تا بازیکن بتواند ستاره بهتر بگیرد
     let stars = 1;
     if (elapsedSec <= 20 && !this.usedHintThisStage) stars = 3;
     else if (elapsedSec <= 40 || !this.usedHintThisStage) stars = 2;
-
     const prevStars = this.state.stars[this.currentStage] || 0;
     this.state.stars[this.currentStage] = Math.max(prevStars, stars);
 
-    if (!this.state.completedStages.includes(this.currentStage)) {
+    if (!alreadyCompleted) {
       this.state.completedStages.push(this.currentStage);
     }
 
-    this.state.coins += 5;
-    this.state.totalScore += score;
-    this.addXP(score);
-
     const isLastStage = this.currentStage >= QUESTIONS.length;
-    if (isLastStage) {
-      this.state.coins += 200; // پاداش برد کامل
+
+    // امتیاز، سکه، کمبو و XP کامل فقط برای اولین بار تکمیل مرحله داده می‌شود
+    // تا از فارم کردن امتیاز با تکرار یک مرحله جلوگیری شود
+    let score = 0, multiplier = 1, coinsEarned = 0;
+
+    if (!alreadyCompleted) {
+      score = 100;
+      if (elapsedSec <= 15) score += 50; // پاسخ سریع
+      if (!this.usedHintThisStage) score += 30; // بدون راهنما
+
+      this.state.combo += 1;
+      this.state.bestCombo = Math.max(this.state.bestCombo, this.state.combo);
+      multiplier = this.getComboMultiplier(this.state.combo);
+      score = Math.round(score * multiplier);
+
+      coinsEarned = 5;
+      this.state.coins += coinsEarned;
+      this.state.totalScore += score;
+      this.addXP(score);
+
+      if (isLastStage) {
+        this.state.coins += 200; // پاداش برد کامل (فقط یک‌بار)
+        coinsEarned += 200;
+      } else {
+        this.state.currentStage = Math.max(this.state.currentStage, this.currentStage + 1);
+      }
     } else {
-      this.state.currentStage = Math.max(this.state.currentStage, this.currentStage + 1);
+      // تکرار مرحله: کمبو را می‌شکند تا از افزایش نامحدود جلوگیری شود، ولی جایزه‌ی تمرینی کوچک می‌دهد
+      this.state.combo = 0;
+      coinsEarned = 2;
+      this.state.coins += coinsEarned;
     }
 
     Storage.save();
-    return { score, stars, multiplier, isLastStage, coinsEarned: isLastStage ? 205 : 5 };
+    return { score, stars, multiplier, isLastStage, coinsEarned, alreadyCompleted };
   },
 
   handleWrong() {
@@ -268,7 +283,9 @@ const Game = {
   /* ---------------- صندوق جایزه هر ۵ مرحله ---------------- */
 
   isChestAvailable(stageId) {
-    return stageId % 5 === 0 && this.state.completedStages.includes(stageId);
+    return stageId % 5 === 0 &&
+      this.state.completedStages.includes(stageId) &&
+      !this.state.claimedChests.includes(stageId);
   }
 };
 
